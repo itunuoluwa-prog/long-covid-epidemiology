@@ -1,0 +1,136 @@
+---
+title: "Long COVID Improvement Forest Plots"
+author: "Jasmine Berry"
+format: html
+editor: visual
+---
+
+# Long COVID Improvement Forest Plots
+
+## Loading Relevant Packages
+
+Ggplot2 is a package that creates different types of graphs and enables data visualization. The `echo: false` option disables the printing of code (only output is displayed).
+
+```{r}
+#| echo: false
+
+library('ggplot2')
+```
+
+## Persistent Long COVID Forest Plots
+
+### One Barrier
+
+#### 6 months
+
+```{r}
+#| echo: false
+
+#creating dataframe for each SDOH domain and the respective odds ratios
+month_6_1b <- data.frame(Outcome=c("Education Barriers", "Language Barriers", "Healthcare Barriers", "Economic Stability Barriers", "Social and Community Context Barriers"),
+                  OR=c(1.19, 1.21, 1.59, 1.25, 1.58),
+                  Lower=c(0.80, 0.74, 1.14, 0.88, 1.08),
+                  Upper=c(1.77, 1.99, 2.22, 1.77, 2.30))
+
+
+#creating a variable for the visit month 
+month_6_1b$visit_month <- "6 months"
+
+```
+
+#### 12 months
+
+```{r}
+#| echo: false
+
+#creating dataframe for each SDOH domain and the respective odds ratios
+month_12_1b <- data.frame(Outcome=c("Education Barriers", "Language Barriers", "Healthcare Barriers", "Economic Stability Barriers", "Social and Community Context Barriers"),
+                  OR=c(1.22, 0.76, 1.74, 1.94, 1.21),
+                  Lower=c(0.83, 0.44, 1.26, 1.38, 0.86),
+                  Upper=c(1.82, 1.34, 2.41, 2.74, 1.71))
+
+
+#creating a variable for the visit month 
+month_12_1b$visit_month <- "12 months"
+```
+
+#### 24 months
+
+```{r}
+#| echo: false
+
+#creating dataframe for each SDOH domain and the respective odds ratios
+month_24_1b <- data.frame(Outcome=c("Education Barriers", "Language Barriers", "Healthcare Barriers", "Economic Stability Barriers", "Social and Community Context Barriers"),
+                  OR=c(1.38, 0.69, 1.72, 1.63, 1.91),
+                  Lower=c(0.98, 0.40, 1.27, 1.18, 1.38),
+                  Upper=c(1.95, 1.19, 2.33, 2.26, 2.65))
+
+
+#creating a variable for the visit month 
+month_24_1b$visit_month <- "24 months"
+
+```
+
+#### Combining datasets
+
+```{r}
+#| echo: false
+                     
+one_barrier = rbind(month_6_1b, month_12_1b, month_24_1b)
+```
+
+#### Creating forest plot for one barrier
+
+```{r}
+
+#| echo: false
+
+
+#setting the order in which the outcomes will appear in the graph
+Outcome_order <- c('Education Barriers', 'Language Barriers', "Healthcare Barriers", "Economic Stability Barriers", "Social and Community Context Barriers")
+
+#applying the order
+one_barrier$Outcome = factor(one_barrier$Outcome, level=Outcome_order)
+
+#setting the order in which the visit months will apear 
+one_barrier$visit_month = factor(one_barrier$visit_month, levels = c("24 months", "12 months", "6 months"))
+
+
+#setting colors for the dots and bars
+dotCOLS = c("#a6d8f0","#f9b282" ,"palegreen")
+barCOLS = c("#008fd5","#de6b35", "seagreen")
+
+
+ggplot(one_barrier, aes(x=Outcome, y=OR, ymin=Lower, ymax=Upper, col=visit_month, fill=visit_month)) + 
+  
+  #setting the size and width of the bars for the 95% confidence intervals
+  geom_linerange(size=0.8,position=position_dodge(width = 0.5)) +
+  
+  #setting the value, line type, and color for the null value
+  geom_hline(yintercept=1, lty=2, color = "black") +
+  
+  #setting the size, shape, outline color, outline size, and width of the dots for the odds ratio
+  geom_point(size=2, shape=21, color = "white", stroke = 0.5, position=position_dodge(width = 0.5)) +
+
+  #creating the legend
+  scale_fill_manual(values=barCOLS, "Visit Months")+
+  
+  scale_color_manual(values=dotCOLS, "Visit Months")+
+  
+  #adding label to x axis
+  scale_x_discrete(name="SDOH Domain Barriers") +
+  
+  
+  #adding label to the y-axis (on the bottom) and setting the range and number of breaks for the axis
+  scale_y_continuous(name="Odds ratio", limits = c(0, 4), n.breaks = 4) +
+  
+  #setting the title for the graph
+  ggtitle("Persistent Long COVID - One Barrier") +
+  
+  #coordinates for the graph are flipped so y is on the bottom and x is on the left side
+  coord_flip() +
+  
+  #theme style
+  theme_minimal()
+
+```
